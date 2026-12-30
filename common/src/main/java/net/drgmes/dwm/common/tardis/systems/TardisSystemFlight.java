@@ -372,6 +372,12 @@ public class TardisSystemFlight extends TardisBaseSystem {
         this.tardis.markDirty();
     }
 
+    // Whether this exact entry (dimension, position, facing and timestamp) is in this TARDIS's own flight history, so a
+    // packet that names an entry can be checked against what the server recorded instead of trusted.
+    public boolean hasHistoryEntry(TardisFlightHistoryEntry historyEntry) {
+        return historyEntry != null && this.history.contains(historyEntry);
+    }
+
     public boolean deleteHistoryEntry(TardisFlightHistoryEntry historyEntry) {
         Optional<TardisFlightHistoryEntry> foundEntryHolder = this.history.stream().filter((entry) -> entry.equals(historyEntry)).findFirst();
         if (foundEntryHolder.isEmpty()) return false;

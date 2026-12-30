@@ -4,6 +4,7 @@ import dev.architectury.networking.NetworkManager;
 import net.drgmes.dwm.DWM;
 import net.drgmes.dwm.common.tardis.TardisStateManager;
 import net.drgmes.dwm.common.tardis.systems.TardisSystemFlight;
+import net.drgmes.dwm.common.tardis.systems.TardisSystemResearch;
 import net.drgmes.dwm.common.tardis.systems.flight.TardisFlightHistoryEntry;
 import net.drgmes.dwm.network.IPacket;
 import net.drgmes.dwm.utils.helpers.DimensionHelper;
@@ -13,6 +14,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public record TardisConsoleUnitMonitorHistoryApplyPacket(
@@ -56,10 +58,29 @@ public record TardisConsoleUnitMonitorHistoryApplyPacket(
                     return;
                 }
 
+                // The client only names an entry; what it is comes from the history the server recorded, and it has to pass
+                // the same checks as a destination picked on the console or the map (a dimension the TARDIS can be set to,
+                // inside that world's border).
+                TardisFlightHistoryEntry entry = payload.historyEntry;
+                if (!flightSystem.hasHistoryEntry(entry)) {
+                    player.sendMessage(Text.translatable("message.dwm.tardis.map_destination.unavailable"), true);
+                    return;
+                }
+
+                ServerWorld destinationWorld = DimensionHelper.getWorld(entry.dimension(), player.getServer());
+                boolean available = destinationWorld != null
+                    && tardis.getSystem(TardisSystemResearch.class).getAvailableDimensions().contains(entry.dimension())
+                    && destinationWorld.getWorldBorder().contains(entry.blockPos());
+
+                if (!available) {
+                    player.sendMessage(Text.translatable("message.dwm.tardis.map_destination.unavailable"), true);
+                    return;
+                }
+
                 player.sendMessage(DWM.TEXTS.MONITOR_HISTORY_LOADED, true);
-                tardis.setDestinationDimension(payload.historyEntry.dimension());
-                tardis.setDestinationPosition(payload.historyEntry.blockPos());
-                tardis.setDestinationFacing(payload.historyEntry.facing());
+                tardis.setDestinationDimension(entry.dimension());
+                tardis.setDestinationPosition(entry.blockPos());
+                tardis.setDestinationFacing(entry.facing());
                 tardis.markConsoleTilesUpdated();
             });
         });
