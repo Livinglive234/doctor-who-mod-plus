@@ -4,6 +4,12 @@ Fork changes on top of DrGmes' Doctor Who Mod (Architectury multi-loader mod: `c
 
 Build: there is no Gradle wrapper. Use Gradle 8.14 with JDK 21, e.g. `gradle build`. Datagen is `gradle :fabric:runDatagen`; its output (`common/src/main/generated`) is tracked in git, so re-run it and commit the result whenever recipes, blocks or worldgen builders change.
 
+## 1.0.39.2 (in progress) — Server-side checks on three packets
+
+- **Applying a flight-history entry is checked on the server.** The packet used to set the destination straight from the entry the client sent, so a key holder could send a made-up entry and jump to a dimension the TARDIS hadn't unlocked or past a world border. The entry must now be one in the TARDIS's own flight history, and pass the same dimension and world-border checks as a destination picked on the console or the map.
+- **The phone dial packet is limited and validated.** One dial every two seconds per player, a valid TARDIS id (a bad one used to throw on the server thread), and only TARDISes the dial screen would list (a claimed one). Who may dial is unchanged: a guest can still place a call from someone else's TARDIS.
+- **Opening the Exterior View needs access to the TARDIS**, like the monitor's other actions: the owner, a key holder, or anyone if the TARDIS is unclaimed. A guest in someone else's TARDIS no longer gets the view.
+
 ## 1.0.39.1 — Deleting a TARDIS no longer crashes the next save
 
 - **Fixed a server crash a couple of minutes after a TARDIS was deleted.** Removing a dimension while the server runs (DimLib, bundled with Immersive Portals) leaves an empty slot in the dimension registry's id list so the other dimensions keep their numbers, but the game's save code walks that list with `streamEntries()` and doesn't expect an empty slot: the next autosave (or `/save-all`) threw a NullPointerException in the server tick loop. The list is now walked without the empty slots, which also leaves the deleted dimension out of the saved world settings.
