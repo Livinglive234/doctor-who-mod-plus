@@ -52,6 +52,14 @@ public record TardisExteriorViewPacket(
             if (!(player.getWorld() instanceof ServerWorld tardisWorld) || !TardisHelper.isTardisDimension(tardisWorld)) return;
 
             TardisStateManager.get(tardisWorld).ifPresent((tardis) -> {
+                // The same rule as the monitor's other actions (history, waypoints): the owner, a key holder, or anyone if
+                // the TARDIS is unclaimed.
+                if (!tardis.checkAccess(player, true, false)) {
+                    player.sendMessage(DWM.TEXTS.TARDIS_NOT_ALLOWED, true);
+                    new TardisExteriorViewClosePacket().sendTo(player);
+                    return;
+                }
+
                 TardisSystemMaterialization materializationSystem = tardis.getSystem(TardisSystemMaterialization.class);
                 if (!materializationSystem.isMaterialized() || materializationSystem.isInMaterializationProcess()) {
                     // In flight with the flyover on, the view follows the flying TARDIS instead.
