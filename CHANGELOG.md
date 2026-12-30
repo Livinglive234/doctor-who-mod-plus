@@ -4,7 +4,7 @@ Fork changes on top of DrGmes' Doctor Who Mod (Architectury multi-loader mod: `c
 
 Build: there is no Gradle wrapper. Use Gradle 8.14 with JDK 21, e.g. `gradle build`. Datagen is `gradle :fabric:runDatagen`; its output (`common/src/main/generated`) is tracked in git, so re-run it and commit the result whenever recipes, blocks or worldgen builders change.
 
-## 1.0.39.2 (in progress) — Server-side checks on three packets
+## 1.0.39.2 — Server-side checks on three packets
 
 - **Applying a flight-history entry is checked on the server.** The packet used to set the destination straight from the entry the client sent, so a key holder could send a made-up entry and jump to a dimension the TARDIS hadn't unlocked or past a world border. The entry must now be one in the TARDIS's own flight history, and pass the same dimension and world-border checks as a destination picked on the console or the map.
 - **The phone dial packet is limited and validated.** One dial every two seconds per player, a valid TARDIS id (a bad one used to throw on the server thread), and only TARDISes the dial screen would list (a claimed one). Who may dial is unchanged: a guest can still place a call from someone else's TARDIS.
